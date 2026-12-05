@@ -28,6 +28,7 @@ module "networking" {
   address_space            = var.address_space
   management_subnet_prefix = var.management_subnet_prefix
   workload_subnet_prefix   = var.workload_subnet_prefix
+  aks_subnet_prefix        = var.aks_subnet_prefix
 
   tags = local.common_tags
 }
@@ -97,4 +98,46 @@ resource "azurerm_role_assignment" "vm_key_vault_secrets_user" {
   scope                = azurerm_key_vault.this.id
   role_definition_name = "Key Vault Secrets User"
   principal_id         = module.linux_vm.principal_id
+}
+
+module "container_registry" {
+  source = "../../modules/container-registry"
+
+  name                = var.acr_name
+  location            = azurerm_resource_group.this.location
+  resource_group_name = azurerm_resource_group.this.name
+  tags                = local.common_tags
+}
+
+module "aks" {
+  source = "../../modules/aks"
+
+  name                = var.aks_cluster_name
+  location            = azurerm_resource_group.this.location
+  resource_group_name = azurerm_resource_group.this.name
+  dns_prefix          = var.aks_dns_prefix
+  subnet_id           = module.networking.aks_subnet_id
+  node_count          = var.aks_node_count
+  vm_size             = var.aks_vm_size
+  tags                = local.common_tags
+}
+
+resource "azurerm_role_assignment" "aks_acr_pull" {
+  scope                = module.container_registry.id
+  role_definition_name = "AcrPull"
+  principal_id         = module.aks.kubelet_principal_id
+}
+
+module "observability" {
+  source = "../../modules/observability"
+
+  workspace_name      = "law-mind-platform-dev"
+  location            = azurerm_resource_group.this.location
+  resource_group_name = azurerm_resource_group.this.name
+  environment         = "dev"
+  retention_days      = var.log_retention_days
+  aks_id              = module.aks.id
+  acr_id              = module.container_registry.id
+  alert_emails        = var.alert_emails
+  tags                = local.common_tags
 }

@@ -1,0 +1,49 @@
+trigger:
+  branches:
+    include:
+      - main
+
+pr:
+  branches:
+    include:
+      - main
+
+pool:
+  vmImage: ubuntu-latest
+
+variables:
+  terraformVersion: 1.10.0
+
+stages:
+  - stage: Validate
+    displayName: Validate Terraform
+    jobs:
+      - job: Validate
+        steps:
+          - task: TerraformInstaller@1
+            displayName: Install Terraform
+            inputs:
+              terraformVersion: $(terraformVersion)
+
+          - bash: terraform fmt -check -recursive terraform
+            displayName: Check formatting
+
+          - bash: |
+              set -e
+              for environment in dev test; do
+                cd "terraform/environments/$environment"
+                terraform init -backend=false -input=false
+                terraform validate
+                cd - >/dev/null
+              done
+            displayName: Validate DEV and TEST
+
+  - template: terraform-plan-apply.yml
+    parameters:
+      environmentName: dev
+      approvedEnvironment: Mind-Energy-DEV
+
+  - template: terraform-plan-apply.yml
+    parameters:
+      environmentName: test
+      approvedEnvironment: Mind-Energy-TEST

@@ -1,0 +1,88 @@
+parameters:
+  - name: environmentName
+    type: string
+  - name: approvedEnvironment
+    type: string
+
+stages:
+  - stage: Plan_${{ parameters.environmentName }}
+    displayName: Plan ${{ upper(parameters.environmentName) }}
+    dependsOn: Validate
+    jobs:
+      - job: Plan
+        steps:
+          - task: TerraformInstaller@1
+            displayName: Install Terraform
+            inputs:
+              terraformVersion: 1.10.0
+
+          - task: AzureCLI@2
+            displayName: Plan ${{ upper(parameters.environmentName) }}
+            inputs:
+              azureSubscription: Mind-Energy-Azure
+              scriptType: bash
+              scriptLocation: inlineScript
+              addSpnToEnvironment: true
+              inlineScript: |
+                set -e
+                cd "terraform/environments/${{ parameters.environmentName }}"
+                terraform init -input=false \
+                  -backend-config="resource_group_name=$(TF_STATE_RESOURCE_GROUP)" \
+                  -backend-config="storage_account_name=$(TF_STATE_STORAGE_ACCOUNT)" \
+                  -backend-config="container_name=tfstate" \
+                  -backend-config="key=mind-energy-${{ parameters.environmentName }}.tfstate" \
+                  -backend-config="use_azuread_auth=true"
+                terraform validate
+                terraform plan -input=false -out=tfplan
+            env:
+              TF_STATE_RESOURCE_GROUP: $(TF_STATE_RESOURCE_GROUP)
+              TF_STATE_STORAGE_ACCOUNT: $(TF_STATE_STORAGE_ACCOUNT)
+              TF_VAR_admin_source_cidr: $(TF_VAR_ADMIN_SOURCE_CIDR)
+              TF_VAR_vm_ssh_public_key: $(TF_VAR_VM_SSH_PUBLIC_KEY)
+              TF_VAR_storage_account_name: $(TF_VAR_STORAGE_ACCOUNT_NAME)
+              TF_VAR_acr_name: $(TF_VAR_ACR_NAME)
+
+          - publish: terraform/environments/${{ parameters.environmentName }}/tfplan
+            artifact: tfplan-${{ parameters.environmentName }}
+
+  - stage: Apply_${{ parameters.environmentName }}
+    displayName: Apply ${{ upper(parameters.environmentName) }}
+    dependsOn: Plan_${{ parameters.environmentName }}
+    condition: and(succeeded(), ne(variables['Build.Reason'], 'PullRequest'), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
+    jobs:
+      - deployment: Apply
+        environment: ${{ parameters.approvedEnvironment }}
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - checkout: self
+
+                - task: TerraformInstaller@1
+                  displayName: Install Terraform
+                  inputs:
+                    terraformVersion: 1.10.0
+
+                - download: current
+                  artifact: tfplan-${{ parameters.environmentName }}
+
+                - task: AzureCLI@2
+                  displayName: Apply ${{ upper(parameters.environmentName) }}
+                  inputs:
+                    azureSubscription: Mind-Energy-Azure
+                    scriptType: bash
+                    scriptLocation: inlineScript
+                    addSpnToEnvironment: true
+                    inlineScript: |
+                      set -e
+                      cd "terraform/environments/${{ parameters.environmentName }}"
+                      terraform init -input=false \
+                        -backend-config="resource_group_name=$(TF_STATE_RESOURCE_GROUP)" \
+                        -backend-config="storage_account_name=$(TF_STATE_STORAGE_ACCOUNT)" \
+                        -backend-config="container_name=tfstate" \
+                        -backend-config="key=mind-energy-${{ parameters.environmentName }}.tfstate" \
+                        -backend-config="use_azuread_auth=true"
+                      terraform apply -input=false -auto-approve "$(Pipeline.Workspace)/tfplan-${{ parameters.environmentName }}/tfplan"
+                  env:
+                    TF_STATE_RESOURCE_GROUP: $(TF_STATE_RESOURCE_GROUP)
+                    TF_STATE_STORAGE_ACCOUNT: $(TF_STATE_STORAGE_ACCOUNT)

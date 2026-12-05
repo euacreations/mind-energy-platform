@@ -25,6 +25,11 @@ variable "workload_subnet_prefix" {
   default = "10.20.2.0/24"
 }
 
+variable "aks_subnet_prefix" {
+  type    = string
+  default = null
+}
+
 variable "tags" {
   type    = map(string)
   default = {}

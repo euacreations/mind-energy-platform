@@ -21,3 +21,7 @@ crash.log
 # Terraform plans
 tfplan
 *.tfplan
+
+# Python
+__pycache__/
+*.py[cod]

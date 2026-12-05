@@ -34,3 +34,32 @@ output "storage_account_name" {
 output "key_vault_uri" {
   value = azurerm_key_vault.this.vault_uri
 }
+
+output "aks_subnet_id" {
+  value = module.networking.aks_subnet_id
+}
+
+output "container_registry_login_server" {
+  value = module.container_registry.login_server
+}
+
+output "aks_cluster_name" {
+  value = module.aks.name
+}
+
+output "aks_kube_config" {
+  value     = module.aks.kube_config
+  sensitive = true
+}
+
+output "log_analytics_workspace_id" {
+  value = module.observability.workspace_id
+}
+
+output "log_analytics_workspace_name" {
+  value = module.observability.workspace_name
+}
+
+output "monitor_action_group_id" {
+  value = module.observability.action_group_id
+}

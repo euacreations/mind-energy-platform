@@ -20,3 +20,11 @@ resource "azurerm_subnet" "workload" {
   virtual_network_name = azurerm_virtual_network.this.name
   address_prefixes     = [var.workload_subnet_prefix]
 }
+
+resource "azurerm_subnet" "aks" {
+  count                = var.aks_subnet_prefix == null ? 0 : 1
+  name                 = "snet-aks"
+  resource_group_name  = var.resource_group_name
+  virtual_network_name = azurerm_virtual_network.this.name
+  address_prefixes     = [var.aks_subnet_prefix]
+}
