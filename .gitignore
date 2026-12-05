@@ -1,0 +1,23 @@
+# Terraform
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfstate.backup
+crash.log
+
+# Sensitive files
+*.tfvars
+*.auto.tfvars
+!*.tfvars.example
+.env
+**/terraform.tfvars
+**/backend.hcl
+
+# IDE
+.vscode/
+.idea/
+
+# Terraform plans
+tfplan
+*.tfplan

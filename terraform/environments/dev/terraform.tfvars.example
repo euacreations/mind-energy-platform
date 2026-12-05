@@ -1,0 +1,5 @@
+admin_source_cidr     = "203.0.113.10/32"
+vm_ssh_public_key     = "ssh-ed25519 AAAA..."
+storage_account_name  = "stmindplatformdev123"
+vm_size               = "Standard_B1s"
+vm_admin_username     = "azureadmin"
