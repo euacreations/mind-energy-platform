@@ -20,6 +20,8 @@ The top-level pipeline:
 6. Plans TEST
 7. Deploys TEST through the `Mind-Energy-TEST` Azure DevOps environment
 
+Azure DevOps manages Terraform infrastructure plans and approval-gated applies. Flux separately reconciles the DEV Kubernetes manifests from GitHub `main`; the pipeline does not deploy the application manifests, and TEST is not yet Flux-managed.
+
 Pull requests run validation and plans. Apply stages run only for successful builds of `main` and never run for pull requests.
 
 ## Azure DevOps Setup

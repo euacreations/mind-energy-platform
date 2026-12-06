@@ -41,6 +41,8 @@ Docker runs locally or on the Linux VM. Keep registry credentials out of Terrafo
 
 DEV is bootstrapped with Flux. The Flux source watches `main`, and `clusters/dev` reconciles the manifests under `kubernetes/dev`.
 
+Terraform provisions the Azure infrastructure and is applied through the approval-gated Azure DevOps pipeline. Flux owns the DEV Kubernetes workload manifests after bootstrap; make workload changes in Git rather than editing live objects with `kubectl`.
+
 Get cluster credentials and verify the source:
 
 ```sh
@@ -59,4 +61,4 @@ kubectl rollout status deployment/mind-energy-api
 kubectl get service mind-energy-api
 ```
 
-Use `kubectl` for inspection and troubleshooting, not routine changes to Flux-managed resources. TEST remains unchanged and is not yet Flux-managed.
+Use `kubectl` for inspection and troubleshooting, not routine changes to Flux-managed resources. TEST remains unchanged and is not yet Flux-managed. The DEV HPA is installed, but CPU utilization currently reports as unknown; verify metrics and scaling under load before treating autoscaling as operational.

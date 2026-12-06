@@ -172,7 +172,7 @@ The Phase 7 baseline includes:
 - AKS and ACR monitoring
 - Optional alert Action Group
 - AKS CPU metric alert
-- Kubernetes probes, HPA, and Pod Disruption Budget
+- Kubernetes probes, HPA, and Pod Disruption Budget (HPA CPU scaling still needs validation)
 - Cost, security, and troubleshooting guidance
 
 See [Phase 7](docs/terraform-phase-7.md).
@@ -180,6 +180,7 @@ See [Phase 7](docs/terraform-phase-7.md).
 ## What I'd Do Next
 
 - **Promotion:** Extend Flux reconciliation to TEST and add controlled image promotion between environments.
+- **Autoscaling:** Load-test the DEV API and resolve the HPA's currently unknown CPU utilization before claiming autoscaling is verified.
 - **Backup and disaster recovery:** Evaluate Azure Backup for AKS or Velero, define retention and recovery objectives, and document a tested restore procedure.
 - **Cluster lifecycle:** Add an AKS and node-image upgrade runbook covering maintenance windows, surge capacity, quota checks, rollback, and post-upgrade validation.
 

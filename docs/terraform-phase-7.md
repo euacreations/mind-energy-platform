@@ -47,7 +47,7 @@ The exact category names and result schemas can differ by Azure resource. Confir
 
 ## Kubernetes Reliability
 
-The sample deployment uses:
+The sample deployment defines:
 
 - Two replicas
 - CPU and memory requests and limits
@@ -55,17 +55,14 @@ The sample deployment uses:
 - A Horizontal Pod Autoscaler
 - A Pod Disruption Budget
 
-Deploy all DEV manifests:
+DEV is Flux-managed. Commit desired manifest changes and let Flux reconcile them. For an immediate sync:
 
 ```sh
-kubectl apply -f kubernetes/dev/deployment.yaml
-kubectl apply -f kubernetes/dev/service.yaml
-kubectl apply -f kubernetes/dev/hpa.yaml
-kubectl apply -f kubernetes/dev/pdb.yaml
+flux reconcile kustomization mind-energy-api --with-source
 kubectl get pods,svc,hpa,pdb
 ```
 
-The HPA requires Kubernetes metrics server support. AKS provides this for standard cluster usage, but CPU utilization should be checked after the application is running.
+The HPA requires Kubernetes metrics server support. `kubectl top pods` returns CPU data, but the HPA currently reports CPU utilization as unknown. Validate the metrics path and exercise scale-out under load before claiming autoscaling is verified.
 
 ## Cost Management
 
