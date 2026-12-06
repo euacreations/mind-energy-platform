@@ -43,6 +43,7 @@ terraform/
 
 apps/mind-energy-api/        Minimal containerized health API
 kubernetes/dev/              DEV Kubernetes manifests
+clusters/dev/                Flux bootstrap and DEV reconciliation config
 pipelines/                   Azure DevOps YAML pipelines
 ```
 
@@ -56,6 +57,7 @@ Install and authenticate:
 - Azure CLI
 - Docker, for building the sample container
 - kubectl, for Kubernetes deployment
+- Flux CLI, for inspecting and reconciling GitOps resources
 - An Azure subscription with permission to create resources
 
 ```sh
@@ -150,7 +152,7 @@ Deploying the container to ACR and AKS is documented in [Phase 5](docs/terraform
 
 ## Azure DevOps
 
-The pipeline definitions are in [pipelines](pipelines). They validate both environments, create plan artifacts, and apply through Azure DevOps approvals. Kubernetes workloads are deployed to AKS using `kubectl`; this repository does not currently use Flux or Argo CD.
+The pipeline definitions are in [pipelines](pipelines). They validate both environments, create plan artifacts, and apply infrastructure through Azure DevOps approvals. Flux CD reconciles DEV Kubernetes manifests from `main`; the TEST cluster is not bootstrapped.
 
 Before using the pipeline:
 
@@ -177,7 +179,7 @@ See [Phase 7](docs/terraform-phase-7.md).
 
 ## What I'd Do Next
 
-- **GitOps:** Add Flux CD to reconcile Kubernetes manifests from this repository. Current delivery is Kubernetes on AKS with `kubectl`, plus infrastructure as code with approval-gated Azure DevOps pipelines.
+- **Promotion:** Extend Flux reconciliation to TEST and add controlled image promotion between environments.
 - **Backup and disaster recovery:** Evaluate Azure Backup for AKS or Velero, define retention and recovery objectives, and document a tested restore procedure.
 - **Cluster lifecycle:** Add an AKS and node-image upgrade runbook covering maintenance windows, surge capacity, quota checks, rollback, and post-upgrade validation.
 

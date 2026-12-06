@@ -20,6 +20,14 @@ terraform apply tfplan
 
 ## Build and push the sample
 
+Build in Azure Container Registry (no local Docker daemon required):
+
+```sh
+az acr build --registry <acr-name> --image mind-energy-api:1.0.0 apps/mind-energy-api
+```
+
+Alternatively, build and push with Docker:
+
 ```sh
 cd apps/mind-energy-api
 az acr login --name <acr-name>
@@ -29,22 +37,26 @@ docker push <acr-login-server>/mind-energy-api:1.0.0
 
 Docker runs locally or on the Linux VM. Keep registry credentials out of Terraform variables and Kubernetes manifests.
 
-## Deploy to AKS
+## Flux GitOps Deployment
 
-Get cluster credentials:
+DEV is bootstrapped with Flux. The Flux source watches `main`, and `clusters/dev` reconciles the manifests under `kubernetes/dev`.
+
+Get cluster credentials and verify the source:
 
 ```sh
 az aks get-credentials --resource-group <dev-resource-group> --name <aks-cluster-name>
 kubectl get nodes
+flux get sources git -A
+flux get kustomizations -A
 ```
 
-Replace `REPLACE_ACR_LOGIN_SERVER` in `kubernetes/dev/deployment.yaml`, then deploy:
+Commit and push manifest changes to `main`; Flux applies them. To request an immediate reconciliation:
 
 ```sh
-kubectl apply -f kubernetes/dev/deployment.yaml
-kubectl apply -f kubernetes/dev/service.yaml
+flux reconcile kustomization flux-system --with-source
+flux reconcile kustomization mind-energy-api --with-source
 kubectl rollout status deployment/mind-energy-api
 kubectl get service mind-energy-api
 ```
 
-TEST remains unchanged.
+Use `kubectl` for inspection and troubleshooting, not routine changes to Flux-managed resources. TEST remains unchanged and is not yet Flux-managed.
