@@ -8,7 +8,6 @@ resource "azurerm_log_analytics_workspace" "this" {
 }
 
 resource "azurerm_monitor_diagnostic_setting" "aks" {
-  count                      = var.aks_id == null ? 0 : 1
   name                       = "send-aks-to-log-analytics"
   target_resource_id         = var.aks_id
   log_analytics_workspace_id = azurerm_log_analytics_workspace.this.id
@@ -31,7 +30,6 @@ resource "azurerm_monitor_diagnostic_setting" "aks" {
 }
 
 resource "azurerm_monitor_diagnostic_setting" "acr" {
-  count                      = var.acr_id == null ? 0 : 1
   name                       = "send-acr-to-log-analytics"
   target_resource_id         = var.acr_id
   log_analytics_workspace_id = azurerm_log_analytics_workspace.this.id
@@ -65,7 +63,6 @@ resource "azurerm_monitor_action_group" "this" {
 }
 
 resource "azurerm_monitor_metric_alert" "aks_node_cpu" {
-  count               = var.aks_id == null ? 0 : 1
   name                = "aks-node-cpu-high"
   resource_group_name = var.resource_group_name
   scopes              = [var.aks_id]

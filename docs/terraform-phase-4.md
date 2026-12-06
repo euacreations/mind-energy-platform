@@ -22,6 +22,8 @@ Use an Ed25519 or RSA public key in `vm_ssh_public_key`. The private key must re
 
 Set `storage_account_name` to a globally unique name containing only lowercase letters and numbers. It must not exceed 24 characters.
 
+The current DEV example uses `Standard_D2_v4` for the VM. Azure SKU availability and vCPU quota vary by subscription and region; verify both before applying. This lab subscription has no Bsv2-family quota in West US 3.
+
 ## Initialize and review
 
 After migrating or initializing the DEV remote backend:

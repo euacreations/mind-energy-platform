@@ -46,7 +46,7 @@ variable "vm_ssh_public_key" {
 
 variable "vm_size" {
   type    = string
-  default = "Standard_B1s"
+  default = "Standard_D2_v4"
 }
 
 variable "acr_name" {
@@ -81,7 +81,7 @@ variable "aks_node_count" {
 
 variable "aks_vm_size" {
   type    = string
-  default = "Standard_B2s"
+  default = "Standard_D2_v4"
 }
 
 variable "aks_subnet_prefix" {
@@ -118,4 +118,4 @@ variable "storage_account_name" {
     condition     = can(regex("^[a-z0-9]{3,24}$", var.storage_account_name))
     error_message = "storage_account_name must contain 3-24 lowercase letters or numbers."
   }
-}
+}

@@ -21,6 +21,11 @@ variable "admin_username" {
 variable "ssh_public_key" {
   type      = string
   sensitive = true
+
+  validation {
+    condition     = can(regex("^(ssh-rsa|ssh-ed25519|ecdsa-sha2-nistp256) [A-Za-z0-9+/]{20,}={0,2}( .*)?$", var.ssh_public_key))
+    error_message = "ssh_public_key must be a complete SSH public key in OpenSSH format."
+  }
 }
 
 variable "size" {

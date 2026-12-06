@@ -2,6 +2,8 @@
 
 DEV now includes an Azure Container Registry and AKS cluster in an isolated `snet-aks` subnet. The AKS kubelet identity receives `AcrPull` access to the registry.
 
+The current DEV example uses `Standard_D2_v4` for its AKS node. Verify the selected VM family is allowed and has enough regional vCPU quota in your subscription before applying.
+
 ## Infrastructure
 
 Add the Phase 5 values from `terraform/environments/dev/terraform.tfvars.example` to your ignored DEV tfvars file. ACR names must be globally unique.

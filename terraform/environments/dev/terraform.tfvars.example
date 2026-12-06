@@ -1,11 +1,11 @@
 admin_source_cidr     = "203.0.113.10/32"
 vm_ssh_public_key     = "ssh-ed25519 AAAA..."
 storage_account_name  = "stmindplatformdev123"
-vm_size               = "Standard_B1s"
+vm_size               = "Standard_D2_v4"
 vm_admin_username     = "azureadmin"
 acr_name              = "acrmindplatformdev123"
 aks_cluster_name      = "aks-mind-platform-dev"
 aks_dns_prefix        = "mind-platform-dev"
 aks_node_count        = 1
-aks_vm_size           = "Standard_B2s"
+aks_vm_size           = "Standard_D2_v4"
 aks_subnet_prefix     = "10.20.3.0/24"
