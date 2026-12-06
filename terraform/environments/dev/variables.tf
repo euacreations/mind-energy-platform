@@ -118,4 +118,4 @@ variable "storage_account_name" {
     condition     = can(regex("^[a-z0-9]{3,24}$", var.storage_account_name))
     error_message = "storage_account_name must contain 3-24 lowercase letters or numbers."
   }
-}
+}
