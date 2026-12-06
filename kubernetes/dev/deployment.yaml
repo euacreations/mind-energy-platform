@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
         - name: mind-energy-api
-          image: REPLACE_ACR_LOGIN_SERVER/mind-energy-api:1.0.0
+          image: acrmindplatformdev123.azurecr.io/mind-energy-api:1.0.0
           ports:
             - containerPort: 8080
           readinessProbe:
